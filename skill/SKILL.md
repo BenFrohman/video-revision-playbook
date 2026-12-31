@@ -51,7 +51,7 @@ Requirements: `ffmpeg`/`ffprobe`, Python 3.9+, and for `music-lock` and `qa` als
 ## Limits
 - Segment boundaries are joined by stream copy, so a transition that crosses a segment boundary renders as a blend from black at the head of the next segment, not as an overlap with the previous segment. Keep cross-segment overlaps inside one segment if they must overlap.
 - EDLs that list only timeline positions have no source in-points; set `in` if a shot should start later in its source.
-- Seam and sync detection are heuristics. Static or near-static test patterns can trip the freeze check. Treat flags as places to listen or look, not as proof.
+- Seam and sync detection are heuristics. Static or near-static pictures can trip the freeze check. Treat flags as places to listen or look, not as proof.
 - Relative paths in an EDL resolve against the EDL's folder; paths inside a notes file resolve against the current working directory.
 
 ## Examples

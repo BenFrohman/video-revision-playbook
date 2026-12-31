@@ -36,7 +36,7 @@ bash examples/demo.sh
 python -m pytest -q tests
 ```
 
-All demo media is synthetic: ffmpeg test patterns (`testsrc2`, `smptebars`, `rgbtestsrc`, `mandelbrot`, `gradients`) and sine-tone click tracks. The demo EDL has 14 shots in 7 segments.
+All demo media is synthetic: moving ffmpeg test patterns (testsrc2, testsrc, mandelbrot, gradients) and sine-tone click tracks at 120 BPM. The demo EDL has 14 shots in 7 segments, all cut on the beat: hard cuts between segments and dissolves inside three segments. The demo exits with an error if QA fails.
 
 ## Revision workflow
 
@@ -67,7 +67,7 @@ Relative paths in an EDL resolve against the EDL's folder. Paths in a notes file
 ## Limits
 
 - A transition across a segment boundary renders as a blend from black, so keep overlaps that must overlap inside one segment.
-- Seam, freeze and sync detection are heuristics. Static test patterns can trip the freeze check. Treat flags as places to review, not as proof.
+- Seam, freeze and sync detection are heuristics. Static pictures can trip the freeze check. Treat flags as places to review, not as proof.
 - Timings depend on the machine and its load.
 
 ## License

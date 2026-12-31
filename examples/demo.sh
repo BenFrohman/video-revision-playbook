@@ -19,7 +19,15 @@ echo "== baseline render (540p proxy)"
 
 echo "== music lock + beat snap"
 "$PY" "$HERE/scripts/vrp.py" music-lock media/audio/music_v1.wav --out lock.json
-"$PY" "$HERE/scripts/vrp.py" snap media/edl.json lock.json --out edl_snapped_forced.json --force
+# The demo approves its own generated beat grid; review the beats of real music before approving.
+"$PY" -c '
+import json, sys
+lock = json.load(open(sys.argv[1]))
+lock["approved"] = True
+with open(sys.argv[1], "w") as f:
+    json.dump(lock, f, indent=1)
+' lock.json
+"$PY" "$HERE/scripts/vrp.py" snap media/edl.json lock.json --out edl_snapped.json
 
 echo "== round 1: music-only fix (replace_audio)"
 cat > notes_music.json <<'EOF'
@@ -41,5 +49,11 @@ EOF
 "$PY" "$HERE/scripts/vrp.py" render edl_swap.json --out swap.mp4 --cache cache
 
 echo "== QA on the swapped render"
-"$PY" "$HERE/scripts/vrp.py" qa swap.mp4 --edl edl_swap.json --out qa.json || true
+"$PY" "$HERE/scripts/vrp.py" qa swap.mp4 --edl edl_swap.json --out qa.json
+"$PY" -c '
+import json, sys
+rep = json.load(open(sys.argv[1]))
+if rep.get("pass") is not True:
+    sys.exit("QA failed: see " + sys.argv[1])
+' qa.json
 echo "demo outputs: $WORK"
