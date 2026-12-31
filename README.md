@@ -73,3 +73,22 @@ Relative paths in an EDL resolve against the EDL's folder. Paths in a notes file
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Verified results
+
+Measured on December 30, 2026 from a fresh clone of commit `476dfed001c6b5d052cba0fc25739600e250bd3c`, using only the documented commands (`pip install -r requirements.txt`, `python -m pytest -rs tests`, `bash examples/demo.sh`). The demo media is synthetic: 14 test-pattern shots in 7 segments, 34.9 s, rendered as a 540p proxy.
+
+- Tests: **32 passed**, 0 failed, 0 skipped (20 unit tests, 12 end-to-end tests on synthetic media).
+- CI on that commit: green on Python 3.9 and 3.12, [run 52879487852](https://github.com/BenFrohman/video-revision-playbook/actions/runs/52879487852).
+
+`examples/demo.sh`, wall time reported by the render manifest, three consecutive runs on the same machine:
+
+| Run | Baseline render (cold cache, 7 of 7 segments) | Music-only fix (`audio_remux`) | Single-shot swap (shot 08) |
+| --- | --- | --- | --- |
+| 1 | 8.27 s | 1.83 s | 2.14 s |
+| 2 | 9.28 s | 1.29 s | 2.32 s |
+| 3 | 8.12 s | 1.33 s | 2.15 s |
+
+- Music-only fix: `mode: audio_remux`, 1 ffmpeg call, 0 segments rendered, 7 of 7 reused. The video stream MD5 was identical before and after in every run, and the audio stream MD5 changed.
+- Single-shot swap: only segment `seg4` re-rendered (1 shot), the other 6 of 7 segments were reused, 4 ffmpeg calls. `plan` predicted the same single segment.
+- Timings vary with machine load. Wall times are the render step only and exclude note application.
