@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.vrp_cache/
+demo_media/
+*.mp4
+*.wav
+*.render.json

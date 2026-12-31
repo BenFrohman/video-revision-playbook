@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Batched revision notes (one list per revision round)",
+  "type": "object",
+  "properties": {
+    "round": {
+      "type": "integer"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "op"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "swap_shot",
+              "replace_audio",
+              "trim",
+              "transition",
+              "set_card",
+              "card",
+              "move_cut"
+            ]
+          },
+          "shot": {
+            "type": "string",
+            "description": "Target shot id or label."
+          },
+          "at": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Timestamp (s or m:ss) that locates the target shot or card."
+          },
+          "src": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "in": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "to": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "index": {
+            "type": "integer"
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

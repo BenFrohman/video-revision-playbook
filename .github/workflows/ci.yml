@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Compile
+        run: python -m py_compile scripts/vrp.py scripts/vrp_lib.py scripts/vrp_qa.py examples/make_synthetic.py
+
+      - name: Tests (unit + synthetic end-to-end, zero skips)
+        run: |
+          python -m pytest -rs tests 2>&1 | tee pytest.log
+          if grep -Eq "[0-9]+ skipped" pytest.log; then echo "skipped tests found"; exit 1; fi
+
+      - name: Synthetic demo
+        run: bash examples/demo.sh "$RUNNER_TEMP/vrp-demo"
+
+      - name: Secret, local-path and private-name hygiene scan (working tree + git history)
+        run: |
+          set -euo pipefail
+          fail=0
+          scan() {
+            local label="$1" pattern="$2"
+            if git grep -nIiE "$pattern" HEAD -- . ; then echo "hygiene: $label found in working tree"; fail=1; fi
+            for c in $(git rev-list --all); do
+              if git grep -nIiE "$pattern" "$c" -- . ; then echo "hygiene: $label found in commit $c"; fail=1; fi
+            done
+          }
+          scan "local workspace path" '/work''space/'
+          scan "home directory path" '/ho''me/[a-z]|/Us''ers/'
+          scan "secret-like token" '(xai-[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{30,}|-----[B]EGIN [A-Z ]*PRIVATE KEY)'
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.(example|sample|template)$'; then echo "hygiene: .env file tracked"; fail=1; fi
+          if git ls-files | grep -Ei '\.(mp4|mov|wav|mp3|flac|m4a)$'; then echo "hygiene: media file tracked"; fail=1; fi
+          exit "$fail"
